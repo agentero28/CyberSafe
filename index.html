@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0e1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CyberShield" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <title>CyberShield</title>
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">CyberShield</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="nav-item active" data-page="dashboard"><span class="nav-icon">◈</span> Dashboard</a></li>
+      <li><a href="#" class="nav-item" data-page="leakcheck"><span class="nav-icon">◉</span> Lek Check</a></li>
+      <li><a href="#" class="nav-item" data-page="passwords"><span class="nav-icon">◆</span> Wachtwoorden</a></li>
+      <li><a href="#" class="nav-item" data-page="vault"><span class="nav-icon">▣</span> Kluis</a></li>
+      <li><a href="#" class="nav-item" data-page="accounts"><span class="nav-icon">◎</span> Accounts</a></li>
+      <li><a href="#" class="nav-item" data-page="finder"><span class="nav-icon">⬢</span> Account Finder</a></li>
+      <li><a href="#" class="nav-item" data-page="tips"><span class="nav-icon">◇</span> Cyber Tips</a></li>
+      <li><a href="#" class="nav-item" data-page="vpn"><span class="nav-icon">⬟</span> VPN & Privacy</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="security-score-mini">
+        <span>Security Score</span>
+        <div class="score-bar"><div class="score-fill" id="scoreBarMini"></div></div>
+        <span id="scoreNumMini">--</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile hamburger -->
+  <button class="hamburger" id="hamburger">☰</button>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- DASHBOARD PAGE -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p class="subtitle">Jouw cyberveiligheid in één oogopslag</p>
+      </div>
+
+      <div class="score-hero">
+        <div class="score-ring">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="54" class="ring-bg"/>
+            <circle cx="60" cy="60" r="54" class="ring-fill" id="scoreRing"/>
+          </svg>
+          <div class="score-center">
+            <span class="score-number" id="scoreNumber">--</span>
+            <span class="score-label">/ 100</span>
+          </div>
+        </div>
+        <div class="score-details">
+          <h2 id="scoreTitle">Bezig met laden...</h2>
+          <p id="scoreDesc">We berekenen jouw beveiligingsscore op basis van je instellingen.</p>
+          <button class="btn-primary" onclick="calculateScore()">Herbereken Score</button>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card card-danger" id="card-leaks">
+          <div class="card-icon">◉</div>
+          <div class="card-info">
+            <h3>Data Lekken</h3>
+            <p id="leakStatus">Nog niet gecheckt</p>
+          </div>
+          <button class="card-btn" onclick="goTo('leakcheck')">Check →</button>
+        </div>
+        <div class="card card-warning" id="card-passwords">
+          <div class="card-icon">◆</div>
+          <div class="card-info">
+            <h3>Wachtwoorden</h3>
+            <p id="pwStatus">0 opgeslagen</p>
+          </div>
+          <button class="card-btn" onclick="goTo('vault')">Beheer →</button>
+        </div>
+        <div class="card card-info" id="card-accounts">
+          <div class="card-icon">◎</div>
+          <div class="card-info">
+            <h3>Accounts</h3>
+            <p id="accStatus">0 geregistreerd</p>
+          </div>
+          <button class="card-btn" onclick="goTo('accounts')">Bekijk →</button>
+        </div>
+        <div class="card card-ok" id="card-adblocker">
+          <div class="card-icon">⬡</div>
+          <div class="card-info">
+            <h3>Ad Blocker</h3>
+            <p id="adblockStatus">Detecteren...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-tips-bar">
+        <span class="tips-label">💡 Tip van de dag:</span>
+        <span id="dailyTip">Gebruik nooit hetzelfde wachtwoord op meerdere sites.</span>
+      </div>
+    </section>
+
+    <!-- LEK CHECK PAGE -->
+    <section class="page" id="page-leakcheck">
+      <div class="page-header">
+        <h1>Data Lek Check</h1>
+        <p class="subtitle">Controleer of jouw e-mail betrokken was bij een datalek</p>
+      </div>
+
+      <div class="leak-checker card-large">
+        <div class="input-group">
+          <input type="email" id="leakEmail" placeholder="jouw@email.com" class="main-input" />
+          <button class="btn-primary" onclick="checkLeak()">Check Nu</button>
+        </div>
+        <p class="privacy-note">🔒 Je e-mail wordt veilig verwerkt via Have I Been Pwned (k-anonimiteit)</p>
+        <div id="leakResult" class="leak-result hidden"></div>
+      </div>
+
+      <div class="card-large" style="margin-top:1.5rem">
+        <h3>Wachtwoord Lek Check</h3>
+        <p style="opacity:0.6;margin-bottom:1rem">Controleer of jouw wachtwoord voorkomt in bekende lekken. <strong>Het wachtwoord verlaat nooit je apparaat.</strong></p>
+        <div class="input-group">
+          <input type="password" id="leakPassword" placeholder="Controleer wachtwoord..." class="main-input" />
+          <button class="btn-primary" onclick="checkPasswordLeak()">Check</button>
+        </div>
+        <div id="pwLeakResult" class="leak-result hidden" style="margin-top:1rem"></div>
+      </div>
+    </section>
+
+    <!-- WACHTWOORD STERKTE PAGE -->
+    <section class="page" id="page-passwords">
+      <div class="page-header">
+        <h1>Wachtwoord Analyse</h1>
+        <p class="subtitle">Test de sterkte van jouw wachtwoorden</p>
+      </div>
+
+      <div class="card-large">
+        <div class="input-group">
+          <input type="text" id="pwInput" placeholder="Typ een wachtwoord..." class="main-input" oninput="analyzePassword()" />
+        </div>
+
+        <div class="strength-meter">
+          <div class="strength-bar">
+            <div class="strength-fill" id="strengthFill"></div>
+          </div>
+          <span class="strength-label" id="strengthLabel">Typ een wachtwoord</span>
+        </div>
+
+        <div class="pw-details" id="pwDetails">
+          <div class="pw-checks">
+            <div class="check-item" id="check-length"><span class="check-icon">○</span> Minimaal 12 tekens</div>
+            <div class="check-item" id="check-upper"><span class="check-icon">○</span> Hoofdletter</div>
+            <div class="check-item" id="check-lower"><span class="check-icon">○</span> Kleine letter</div>
+            <div class="check-item" id="check-number"><span class="check-icon">○</span> Cijfer</div>
+            <div class="check-item" id="check-special"><span class="check-icon">○</span> Speciaal teken (!@#$...)</div>
+            <div class="check-item" id="check-nocommon"><span class="check-icon">○</span> Geen veelgebruikt wachtwoord</div>
+          </div>
+          <div class="time-to-crack" id="timeToCrack">
+            <span class="ttc-label">Geschatte kraaktijd:</span>
+            <span class="ttc-value" id="ttcValue">--</span>
+          </div>
+        </div>
+
+        <button class="btn-secondary" onclick="generatePassword()" style="margin-top:1.5rem">⟳ Genereer Sterk Wachtwoord</button>
+        <div id="generatedPw" class="generated-pw hidden"></div>
+      </div>
+    </section>
+
+    <!-- KLUIS PAGE -->
+    <section class="page" id="page-vault">
+      <div class="page-header">
+        <h1>Wachtwoordkluis</h1>
+        <p class="subtitle">Versleutelde opslag van al je wachtwoorden</p>
+      </div>
+
+      <div id="vault-locked" class="card-large vault-lock-screen">
+        <div class="lock-icon">🔐</div>
+        <h2>Kluis is vergrendeld</h2>
+        <p>Stel een hoofdwachtwoord in of unlock de kluis</p>
+        <input type="password" id="masterPw" placeholder="Hoofdwachtwoord..." class="main-input" style="margin:1rem 0" />
+        <div style="display:flex;gap:1rem;justify-content:center">
+          <button class="btn-primary" onclick="unlockVault()">Ontgrendel</button>
+          <button class="btn-secondary" onclick="setupVault()">Eerste keer instellen</button>
+        </div>
+      </div>
+
+      <div id="vault-open" class="hidden">
+        <div class="vault-toolbar">
+          <button class="btn-primary" onclick="showAddEntry()">+ Nieuw item</button>
+          <input type="text" id="vaultSearch" placeholder="Zoeken..." class="search-input" oninput="searchVault()" />
+          <button class="btn-danger" onclick="lockVault()">🔒 Vergrendel</button>
+        </div>
+
+        <div id="add-entry-form" class="card-large hidden" style="margin-bottom:1.5rem">
+          <h3>Nieuw Wachtwoord Toevoegen</h3>
+          <input type="text" id="entryName" placeholder="Website / App naam" class="main-input" style="margin:0.5rem 0" />
+          <input type="text" id="entryUser" placeholder="Gebruikersnaam / E-mail" class="main-input" style="margin:0.5rem 0" />
+          <input type="password" id="entryPw" placeholder="Wachtwoord" class="main-input" style="margin:0.5rem 0" />
+          <input type="text" id="entryNotes" placeholder="Notities (optioneel)" class="main-input" style="margin:0.5rem 0" />
+          <div style="display:flex;gap:1rem;margin-top:1rem">
+            <button class="btn-primary" onclick="saveEntry()">Opslaan</button>
+            <button class="btn-secondary" onclick="hideAddEntry()">Annuleer</button>
+          </div>
+        </div>
+
+        <div id="vault-entries" class="entries-list"></div>
+      </div>
+    </section>
+
+    <!-- ACCOUNTS PAGE -->
+    <section class="page" id="page-accounts">
+      <div class="page-header">
+        <h1>Account Beheer</h1>
+        <p class="subtitle">Bijhouden welke accounts je hebt en op hoeveel apparaten</p>
+      </div>
+
+      <button class="btn-primary" onclick="showAddAccount()" style="margin-bottom:1.5rem">+ Account Toevoegen</button>
+
+      <div id="add-account-form" class="card-large hidden" style="margin-bottom:1.5rem">
+        <h3>Nieuw Account</h3>
+        <input type="text" id="accName" placeholder="Platform (bijv. Google, Netflix)" class="main-input" style="margin:0.5rem 0" />
+        <input type="text" id="accEmail" placeholder="E-mailadres" class="main-input" style="margin:0.5rem 0" />
+        <input type="number" id="accDevices" placeholder="Aantal apparaten" class="main-input" min="1" max="20" style="margin:0.5rem 0" />
+        <select id="acc2fa" class="main-input" style="margin:0.5rem 0">
+          <option value="none">Geen 2FA</option>
+          <option value="sms">SMS 2FA</option>
+          <option value="app">Authenticator App</option>
+          <option value="key">Hardware Key</option>
+        </select>
+        <div style="display:flex;gap:1rem;margin-top:1rem">
+          <button class="btn-primary" onclick="saveAccount()">Opslaan</button>
+          <button class="btn-secondary" onclick="hideAddAccount()">Annuleer</button>
+        </div>
+      </div>
+
+      <div id="accounts-list" class="entries-list"></div>
+    </section>
+
+    <!-- ACCOUNT FINDER PAGE -->
+    <section class="page" id="page-finder">
+      <div class="page-header">
+        <h1>Account Finder</h1>
+        <p class="subtitle">Ontdek op welke sites jouw e-mail of gebruikersnaam geregistreerd staat</p>
+      </div>
+
+      <div class="card-large">
+        <div class="input-group" style="margin-bottom:0.75rem">
+          <input type="text" id="finderQuery" placeholder="E-mailadres of gebruikersnaam..." class="main-input" />
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-bottom:1rem;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.9rem">
+            <input type="radio" name="finderType" value="email" checked> E-mailadres
+          </label>
+          <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.9rem">
+            <input type="radio" name="finderType" value="username"> Gebruikersnaam
+          </label>
+        </div>
+        <button class="btn-primary" onclick="runAccountFinder()">🔍 Zoek Accounts</button>
+        <p class="privacy-note">🔒 Er wordt niets verstuurd — de app opent directe zoeklinks per platform</p>
+      </div>
+
+      <div id="finderResults" class="hidden" style="margin-top:1.5rem"></div>
+    </section>
+
+    <!-- TIPS PAGE -->
+    <section class="page" id="page-tips">
+      <div class="page-header">
+        <h1>Cyber Tips</h1>
+        <p class="subtitle">Bescherm jezelf online met deze essentiële tips</p>
+      </div>
+
+      <div class="tips-grid" id="tipsGrid"></div>
+    </section>
+
+    <!-- VPN PAGE -->
+    <section class="page" id="page-vpn">
+      <div class="page-header">
+        <h1>VPN & Privacy</h1>
+        <p class="subtitle">Bescherm je verbinding en online privacy</p>
+      </div>
+
+      <div class="card-large">
+        <h3>Wat is een VPN?</h3>
+        <p>Een VPN (Virtual Private Network) versleutelt al jouw internetverkeer en verbergt je IP-adres. Dit beschermt je op openbare wifi-netwerken en houdt je surfgedrag privé.</p>
+      </div>
+
+      <div class="vpn-grid" id="vpnGrid"></div>
+
+      <div class="card-large" style="margin-top:1.5rem">
+        <h3>Privacy Checklist</h3>
+        <div id="privacyChecklist" class="privacy-checklist"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
